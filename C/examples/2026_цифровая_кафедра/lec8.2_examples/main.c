@@ -1,3 +1,10 @@
+/**
+* @file main.h
+* @brief Главный файл программы. Вычисляет длину гипотенузы по катетам.
+* @author Ветров С. В.
+*/
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
