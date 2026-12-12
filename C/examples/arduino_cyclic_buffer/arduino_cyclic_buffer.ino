@@ -18,8 +18,8 @@
 // Меню Tools > Manage Libraries. В поиске задать имя библиотеки, скачать одну из реализаций
 
 const uint8_t ONE_WIRE_PIN = 2;         // номер линии данных датчика
-const uint8_t RB_SIZE = 128;            // размер кольцевого буфера
-const unsigned long PERIOD_MS = 1000;   // пауза между измерениями, мс
+const uint8_t RB_SIZE = 10;            // размер кольцевого буфера
+const unsigned long PERIOD_MS = 3000;   // пауза между измерениями, мс
 
 // Переменная типа OneWire, которая организует канал обмена данными с датчиком
 OneWire oneWire(ONE_WIRE_PIN);
@@ -28,7 +28,7 @@ DallasTemperature sensors(&oneWire);
 
 // Кольцевой буфер: массив фиксированного размера и два счётчика.
 float buffer[RB_SIZE];  // сами значения температуры
-uint8_t head = 0;       // куда писать следующее значение
+uint8_t temp_ind = 0;       // куда писать следующее значение
 uint8_t count = 0;      // сколько значений накоплено (не больше RB_SIZE)
 
 
@@ -38,6 +38,8 @@ void setup() {
   sensors.begin();
   sensors.setResolution(12);  // 12 бит: шаг 0.0625 C, преобразование ~750 мс
 }
+
+
 
 void loop() {
   // 1. Запросить температуру.
@@ -49,8 +51,8 @@ void loop() {
     Serial.println(F("Датчик не отвечает"));
   } else {
     // 2. Записать значение в кольцевой буфер.
-    buffer[head] = t;
-    head = (head + 1) % RB_SIZE;  // после 7 снова 0: буфер идёт по кругу
+    buffer[temp_ind] = t;
+    temp_ind = (temp_ind + 1) % RB_SIZE;  // после RB_SIZE-1 будет снова 0: буфер идёт по кругу
     if (count < RB_SIZE)
       count++;                    // счётчик растёт, пока буфер не заполнится
 
@@ -59,12 +61,12 @@ void loop() {
     //    потому что после заполнения данные в массиве идут не с нуля.
     Serial.print(F("t = "));
     Serial.print(t, 2);
-    Serial.print(F(" C, n = "));
-    Serial.print(count);
+    Serial.print(F(" C,     temp_ind = "));
+    Serial.print(temp_ind);
     Serial.print(F(": "));
-    for (uint8_t i = 0; i < count; i++) {
-      uint8_t idx = (head + RB_SIZE - count + i) % RB_SIZE;
-      Serial.print(buffer[idx], 1);
+
+    for (uint8_t i = 0; i < RB_SIZE; i++) {
+      Serial.print(buffer[i], 1);
       Serial.print(' ');
     }
     Serial.println();
