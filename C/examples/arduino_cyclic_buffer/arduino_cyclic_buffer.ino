@@ -42,6 +42,8 @@ void setup() {
 
 
 void loop() {
+  
+  unsigned long start = millis();
   // 1. Запросить температуру.
   //    requestTemperatures() ждёт окончания преобразования, около 750 мс.
   sensors.requestTemperatures();
@@ -53,8 +55,8 @@ void loop() {
     // 2. Записать значение в кольцевой буфер.
     buffer[temp_ind] = t;
     temp_ind = (temp_ind + 1) % RB_SIZE;  // после RB_SIZE-1 будет снова 0: буфер идёт по кругу
-    if (count < RB_SIZE)
-      count++;                    // счётчик растёт, пока буфер не заполнится
+    
+    count++;                    // счётчик растёт
 
     // 3. Напечатать буфер от самого старого значения к самому новому.
     //    Самое старое лежит по индексу (head - count) по модулю RB_SIZE,
@@ -65,6 +67,7 @@ void loop() {
     Serial.print(temp_ind);
     Serial.print(F(": "));
 
+    // Отправка массива по USB
     for (uint8_t i = 0; i < RB_SIZE; i++) {
       Serial.print(buffer[i], 1);
       Serial.print(' ');
@@ -76,7 +79,7 @@ void loop() {
   //    Это то же, что delay(PERIOD_MS), только видно, как он устроен.
   //    Вычитание безопасно и при переполнении millis(): unsigned
   //    считается по модулю, поэтому разность всегда верна.
-  unsigned long start = millis();
+  
   while (millis() - start < PERIOD_MS) {
     // ничего не делаем, просто ждём
   }
