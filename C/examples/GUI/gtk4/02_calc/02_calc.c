@@ -1,11 +1,9 @@
 /**
- * @brief GTK 4: интерфейс загружается из файла window.ui, логика остаётся в C
+ * @brief GTK 4: ввод коэффициентов, расчёт корней квадратного уравнения и журнал операций
  * @date 2026-12-15
  *
- * Сборка (Linux):
- *   gcc 01_builder.c -o calc -std=c23 -Wall -Wextra $(pkg-config --cflags --libs gtk4) -lm
- *
- * Запуск выполняется из каталога, где лежит window.ui:
+ * Сборка и запуск (Linux), из каталога 02_calc:
+ *   gcc 02_calc.c -o calc -std=c23 -Wall -Wextra $(pkg-config --cflags --libs gtk4) -lm
  *   ./calc
  */
 #include <gtk/gtk.h>
@@ -33,6 +31,8 @@ static void log_line(const char *text)
     gtk_text_buffer_get_end_iter(buf, &end);
     gtk_text_buffer_insert(buf, &end, line, -1);
 
+    // Прокрутка по метке надёжнее, чем по итератору: к моменту вызова
+    // высота новых строк может быть ещё не вычислена
     gtk_text_buffer_get_end_iter(buf, &end);
     gtk_text_buffer_move_mark(buf, log_end, &end);
     gtk_text_view_scroll_mark_onscreen(GTK_TEXT_VIEW(view_log), log_end);
@@ -53,12 +53,14 @@ static int read_number(GtkWidget *entry, const char *name, double *value)
 
     *value = strtod(text, &end);
 
+    // strtod не выполнил преобразование: в строке нет числа
     if (end == text) {
         snprintf(msg, sizeof msg, "Ошибка: в поле %s не число (%s)", name, text);
         log_line(msg);
         return 0;
     }
 
+    // Пробелы в конце строки ошибкой не считаются
     while (*end == ' ' || *end == '\t')
         end++;
 
@@ -98,6 +100,7 @@ static void on_calc(GtkWidget *src, gpointer user_data)
     snprintf(line, sizeof line, "D = b*b - 4*a*c = %g", d);
     log_line(line);
 
+    // Вещественные числа сравниваются с допуском, а не строгим равенством
     const double eps = 1e-12;
 
     if (d > eps) {
@@ -140,44 +143,84 @@ static void on_activate(GtkApplication *app, gpointer user_data)
     // Числа вводятся и выводятся с точкой, независимо от локали системы
     setlocale(LC_NUMERIC, "C");
 
-    // Интерфейс читается из файла. Если файла нет или в нём ошибка,
-    // программа завершается с сообщением библиотеки.
-    GtkBuilder *builder = gtk_builder_new_from_file("window.ui");
+    GtkWidget *win = gtk_application_window_new(app);
+    gtk_window_set_title(GTK_WINDOW(win), "Квадратное уравнение");
+    gtk_window_set_default_size(GTK_WINDOW(win), 520, 520);
 
-    // Виджеты находятся по значению атрибута id в файле разметки
-    GtkWidget *win = GTK_WIDGET(gtk_builder_get_object(builder, "window"));
-    entry_a = GTK_WIDGET(gtk_builder_get_object(builder, "entry_a"));
-    entry_b = GTK_WIDGET(gtk_builder_get_object(builder, "entry_b"));
-    entry_c = GTK_WIDGET(gtk_builder_get_object(builder, "entry_c"));
-    label_result = GTK_WIDGET(gtk_builder_get_object(builder, "label_result"));
-    view_log = GTK_WIDGET(gtk_builder_get_object(builder, "view_log"));
+    entry_a = gtk_entry_new();
+    entry_b = gtk_entry_new();
+    entry_c = gtk_entry_new();
 
-    GtkWidget *btn_calc = GTK_WIDGET(gtk_builder_get_object(builder, "btn_calc"));
-    GtkWidget *btn_clear = GTK_WIDGET(gtk_builder_get_object(builder, "btn_clear"));
+    // Сетка: в первом столбце подписи, во втором поля ввода
+    GtkWidget *grid = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 8);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
+    gtk_grid_attach(GTK_GRID(grid), gtk_label_new("a ="), 0, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), entry_a, 1, 0, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), gtk_label_new("b ="), 0, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), entry_b, 1, 1, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), gtk_label_new("c ="), 0, 2, 1, 1);
+    gtk_grid_attach(GTK_GRID(grid), entry_c, 1, 2, 1, 1);
 
-    // Сигналы подключаются в коде, а не в разметке: связь видна в программе
-    g_signal_connect(btn_calc, "clicked", G_CALLBACK(on_calc), NULL);
-    g_signal_connect(btn_clear, "clicked", G_CALLBACK(on_clear), NULL);
+    // Enter в любом поле запускает расчёт
     g_signal_connect(entry_a, "activate", G_CALLBACK(on_calc), NULL);
     g_signal_connect(entry_b, "activate", G_CALLBACK(on_calc), NULL);
     g_signal_connect(entry_c, "activate", G_CALLBACK(on_calc), NULL);
 
-    // Метка в конце журнала создаётся один раз
+    GtkWidget *btn_calc = gtk_button_new_with_label("Вычислить");
+    g_signal_connect(btn_calc, "clicked", G_CALLBACK(on_calc), NULL);
+
+    GtkWidget *btn_clear = gtk_button_new_with_label("Очистить журнал");
+    g_signal_connect(btn_clear, "clicked", G_CALLBACK(on_clear), NULL);
+
+    GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_box_append(GTK_BOX(buttons), btn_calc);
+    gtk_box_append(GTK_BOX(buttons), btn_clear);
+
+    label_result = gtk_label_new("Результат появится здесь");
+    gtk_widget_set_halign(label_result, GTK_ALIGN_START);
+
+    // Многострочное поле для журнала: только для чтения, моноширинный шрифт
+    view_log = gtk_text_view_new();
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(view_log), FALSE);
+    gtk_text_view_set_monospace(GTK_TEXT_VIEW(view_log), TRUE);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(view_log), GTK_WRAP_WORD_CHAR);
+
+    GtkWidget *scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), view_log);
+    gtk_widget_set_vexpand(scroll, TRUE);
+
+    // Метка создаётся один раз и затем переносится в конец при каждой записи
     GtkTextBuffer *buf = gtk_text_view_get_buffer(GTK_TEXT_VIEW(view_log));
     GtkTextIter end;
     gtk_text_buffer_get_end_iter(buf, &end);
     log_end = gtk_text_buffer_create_mark(buf, NULL, &end, FALSE);
 
-    // Окно из разметки нужно связать с приложением, иначе оно не закроет программу
-    gtk_window_set_application(GTK_WINDOW(win), app);
-    gtk_window_present(GTK_WINDOW(win));
+    GtkWidget *title = gtk_label_new("Коэффициенты уравнения a*x^2 + b*x + c = 0");
+    gtk_widget_set_halign(title, GTK_ALIGN_START);
 
-    g_object_unref(builder);   // разметка больше не нужна, виджеты уже созданы
+    GtkWidget *log_title = gtk_label_new("Журнал");
+    gtk_widget_set_halign(log_title, GTK_ALIGN_START);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gtk_widget_set_margin_top(box, 16);
+    gtk_widget_set_margin_bottom(box, 16);
+    gtk_widget_set_margin_start(box, 16);
+    gtk_widget_set_margin_end(box, 16);
+    gtk_box_append(GTK_BOX(box), title);
+    gtk_box_append(GTK_BOX(box), grid);
+    gtk_box_append(GTK_BOX(box), buttons);
+    gtk_box_append(GTK_BOX(box), label_result);
+    gtk_box_append(GTK_BOX(box), log_title);
+    gtk_box_append(GTK_BOX(box), scroll);
+
+    gtk_window_set_child(GTK_WINDOW(win), box);
+    gtk_window_present(GTK_WINDOW(win));
 }
 
 int main(int argc, char **argv)
 {
-    GtkApplication *app = gtk_application_new("ru.example.gtk4.builder",
+    GtkApplication *app = gtk_application_new("ru.example.gtk4.calc",
                                               G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
 

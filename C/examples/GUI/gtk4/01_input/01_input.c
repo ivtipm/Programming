@@ -2,8 +2,9 @@
  * @brief GTK 4: поле ввода и кнопка — читаем текст и показываем результат
  * @date 2026-12-15
  *
- * Сборка (Linux):
- *   gcc 03_input.c -o input -std=c23 -Wall -Wextra $(pkg-config --cflags --libs gtk4)
+ * Сборка и запуск (Linux), из каталога 01_input:
+ *   gcc 01_input.c -o input -std=c23 -Wall -Wextra $(pkg-config --cflags --libs gtk4)
+ *   ./input
  */
 #include <gtk/gtk.h>
 #include <stdio.h>
