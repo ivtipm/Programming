@@ -1,0 +1,37 @@
+[
+  {
+    "label": "C: Собрать",
+    "command": "clang -std=c23 -Wall -Wextra -g \"$ZED_FILE\" -o \"$ZED_DIRNAME/$ZED_STEM\" -lm",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "no_focus",
+    "hide": "never",
+    "shell": "system",
+    "show_command": false,
+    "show_summary": true,
+    "save": "current"
+  },
+  {
+    "label": "C: собрать и запустить",
+    "command": "clang -std=c23 -Wall -Wextra -g \"$ZED_FILE\" -o \"$ZED_DIRNAME/$ZED_STEM\" -lm && \"$ZED_DIRNAME/$ZED_STEM\"",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "no_focus",
+    "hide": "never",
+    "shell": "system",
+    "show_command": false,
+    "show_summary": false,
+    "save": "current"
+  },
+  {
+    "label": "C: запустить",
+    "command": "\"$ZED_DIRNAME/$ZED_STEM\"",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "no_focus",
+    "hide": "never",
+    "shell": "system",
+    "show_command": false,
+    "show_summary": false
+  }
+]
