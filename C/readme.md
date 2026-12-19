@@ -258,5 +258,6 @@ _Темы для самостоятельного изучения отмече�
 - [700 — Модульное программирование](studbook/700_modules.md)
 - [800 — Управление памятью](studbook/800_memory.md)
 - [900 — Препроцессор](studbook/900_preprocessing.md)
+- [1000 — Приложения с графическим интерфейсом](studbook/1000_gui.md)
 - Шпаргалка по языку С. План учебной практики: [excalidraw](c_language.excalidraw), [png](c_language.excalidraw.png)
 - [Рекомендации и требования по написанию кода](../criteria.md)
