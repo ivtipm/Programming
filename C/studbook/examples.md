@@ -1,6 +1,6 @@
 # Примеры программ на C
 **См. задания в телеграм чате группы.**
-- Тестируйте программы. Можно использовать автоматические тесты на основе макроса `assert`.
+- Тестируйте программы. Можно использовать автоматические тесты на основе макроса `assert` или библиотеки Unity — пример в [examples/tests/](../examples/tests/).
 - Приводите задание и ссылку на задание перед началом программы.
 - Пишите документирующие комментарии, поясняйте сложные, не очевидные и важные места в программе. [https://raw.githubusercontent.com/VetrovSV/OOP/master/OOP_StudBook.pdf#subsection.1.4.6]
 - Алгоритмы должны соблюдать свойство массовости, т.е. работать с разными вариантами входных значений. Например, если задача требует найти сумму из 100 слагаемых, то создайте алгоритм который будет работать с произвольным (в рамках выбранного целого типа) количеством слагаемых.
@@ -33,9 +33,9 @@ github.com/llvm/llvm-project/releases/tag/llvmorg-18.1.8
 Эта переменная отвечает за пусть ко всем программам, которые напрямую доступны из консоли.
 Есть ли там путь к компилятору MinGW (GCC.exe)? Если нет, то добавьте через программу настройки "Изменение переменных среды окружения текущего пользователя".
     <details>
-    <img src="assets/Windows_Start.png" width=400>
+    <img src="../assets/Windows_Start.png" width=400>
 
-    <img src="assets/set_gcc_to_path.png" width=950>
+    <img src="../assets/set_gcc_to_path.png" width=950>
 
     </details>
 
@@ -55,7 +55,7 @@ x86_64-XX.X.X-release-posix-xxxxxx.7z ( https://github.com/niXman/mingw-builds-b
 
 Разработка классических приложений на C++.
 
-<img src="assets/vs_installer_cpp.png">
+<img src="../assets/vs_installer_cpp.png">
 
 При установке компонентов для C++ автоматически  будут установлены компоненты и для C.
 
@@ -71,7 +71,7 @@ Visual Studio не предоставляет специальных шабло�
     - В контекстном меню выбрать: Добавить > Создать элемент... > C++ файл
     - В появившемся окне добавления задать имя файла с расширением `.c`, например `main.c`
 
-<img src="assets\VS_add_file.png" width=700>
+<img src="../assets/VS_add_file.png" width=700>
 
 3. В добавленном файле исходных кодов описать минимальную программу на языке C:
 
@@ -768,9 +768,20 @@ int main() {
 - https://en.cppreference.com/w/c/io — документация по файловому вводу\выводу
 
 ---
-![](c_language.excalidraw.svg)
-![](c_language.excalidraw.png)
+![](../c_language.excalidraw.svg)
+![](../c_language.excalidraw.png)
 [🔗 Открыть Excalidraw](https://excalidraw.com)
+
+
+# Дополнительные примеры
+
+- [examples/tests/](../examples/tests/) — автоматические тесты с библиотекой Unity
+- [examples/CMake/](../examples/CMake/) — сборка проекта с помощью CMake
+- [examples/plot/](../examples/plot/) — построение графика функции с помощью библиотеки pbPlots
+- [examples/http_requests.c](../examples/http_requests.c) — отправка HTTP-запроса с помощью библиотеки libcurl
+- [examples/arduino_blink_serial/](../examples/arduino_blink_serial/) — мигание светодиодом и вывод в последовательный порт (Arduino)
+- [examples/arduino_cyclic_buffer/](../examples/arduino_cyclic_buffer/) — чтение датчика температуры и кольцевой буфер (Arduino)
+- [examples/loop_and_sum/](../examples/loop_and_sum/) — программа с циклом для отладки
 
 
 # Ссылки

@@ -437,6 +437,7 @@ project/
 ## Смотри также
 
 - [Пример с готовым `.zed/tasks.json`](../examples/zed_ide_tasks/) — программа и настроенные задачи
+- [Пример программы с циклом для отладки](../examples/loop_and_sum/) — программа и команды сборки и отладки
 - [Документация Zed по задачам](https://zed.dev/docs/tasks)
 - [Документация Zed по отладке](https://zed.dev/docs/debugging)
 - [LLDB](https://lldb.llvm.org/) — отладчик, используемый под капотом
